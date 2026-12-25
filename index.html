@@ -318,7 +318,7 @@
 /* ---------- Đăng nhập Google lần đầu (khóa mềm) ----------
    Đăng nhập 1 lần (cần mạng) → lưu trên máy → các lần sau dùng offline, không hỏi lại.
    GOOGLE_CLIENT_ID rỗng = tắt khóa. ALLOW: SHA-256 của email (chữ thường) được phép; rỗng = mọi tài khoản Google. */
-const GOOGLE_CLIENT_ID = '496068483901-6vqjrtcr1usct0q08d4fh3fkqdhsgqut.apps.googleusercontent.com';
+const GOOGLE_CLIENT_ID = '';
 const ALLOW = [];
 const LOG_URL = 'https://script.google.com/macros/s/AKfycbwX35QBxPYvCPTdLlG5R9KK3W66C6ieD4B8dGwE9Mk2BHUThLwqsAjwaZB2HagZX8Sn/exec'; // Web app URL của Apps Script ghi danh sách người đăng nhập vào Google Sheet; rỗng = không ghi
 const GATE_TXT = {
@@ -581,10 +581,10 @@ if (GOOGLE_CLIENT_ID && !gateAuthed()) {
     </details>
   </section>
 </main>
-<footer class="sign"><label class="sw"><input type="checkbox" role="switch" id="fx" checked><i></i><span data-i18n="fx"></span></label><br>© 2026 Khang Dang &middot; v1.16</footer>
+<footer class="sign"><label class="sw"><input type="checkbox" role="switch" id="fx" checked><i></i><span data-i18n="fx"></span></label><br>© 2026 Khang Dang &middot; v1.17</footer>
 <button id="updBar" data-i18n="upd" hidden></button>
 
-<script src="astro.js?v=43"></script><!-- ?v= luôn cùng số với VERSION trong sw.js -->
+<script src="astro.js?v=44"></script><!-- ?v= luôn cùng số với VERSION trong sw.js -->
 <script>
 (function () {
   'use strict';
@@ -1510,7 +1510,7 @@ if (GOOGLE_CLIENT_ID && !gateAuthed()) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
     // Có bản mới? So VERSION trong sw.js trên mạng với APP_VER của trang đang mở.
     // Kiểm tra lúc mở app, lúc quay lại app (từ nền) và lúc có mạng trở lại.
-    const APP_VER = 'azimuth-v43'; // luôn tăng cùng VERSION trong sw.js và astro.js?v=
+    const APP_VER = 'azimuth-v44'; // luôn tăng cùng VERSION trong sw.js và astro.js?v=
     const checkUpdate = async () => {
       if (!navigator.onLine || document.hidden) return;
       try {
