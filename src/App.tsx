@@ -298,7 +298,7 @@ export default function App() {
   useEffect(() => {
     if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return
     navigator.serviceWorker.register('sw.js').catch(() => {})
-    const appVer = window.__APP_VER__ || 'azimuth-v46'
+    const appVer = window.__APP_VER__ || 'azimuth-v47'
     const checkUpdate = async () => {
       if (!navigator.onLine || document.hidden) return
       try {
@@ -1775,7 +1775,7 @@ export default function App() {
             />
           </div>
 
-          <p className="text-xs tracking-wide text-[var(--ink-muted)]">© 2026 Khang Dang · v2.0</p>
+          <p className="text-xs tracking-wide text-[var(--ink-muted)]">© 2026 Khang Dang · v2.0.1</p>
         </footer>
 
         {/* FLOATING PWA UPDATE BAR */}
