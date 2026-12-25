@@ -156,70 +156,149 @@
   #gate h1{margin:0;font-size:22px} #gate p{margin:0;color:var(--fg2);line-height:1.5}
   #gateMsg{min-height:1.5em;font-size:14px} #gateMsg.err{color:var(--err)}
 
-  /* ===== LIQUID GLASS: lớp áo phủ lên các quy tắc phía trên ===== */
-  body:not(.night){--fg2:#B9C8DE;--err:#FF9A9A;--border:rgba(255,255,255,.2)}
+  /* ===== LIQUID GLASS: đồng bộ toàn bộ giao diện kính trong suốt cao ===== */
+  body:not(.night){--fg2:#C2D2E6;--err:#FF9E9E;--border:rgba(255,255,255,.22)}
   body::before{content:'';position:fixed;inset:0;z-index:-1;background:
-    radial-gradient(60vmax 50vmax at 8% 0%,#174d8f 0%,transparent 70%),
-    radial-gradient(55vmax 55vmax at 100% 35%,#0c5d50 0%,transparent 70%),
-    radial-gradient(60vmax 50vmax at 20% 100%,#4a3a9c 0%,transparent 70%),#050b1c}
-  body.night::before{background:radial-gradient(70vmax 50vmax at 50% 0%,#1c0000 0%,transparent 75%),#000}
+    radial-gradient(64vmax 50vmax at 10% 4%,rgba(36,120,214,.88) 0%,transparent 65%),
+    radial-gradient(56vmax 54vmax at 96% 26%,rgba(14,148,136,.80) 0%,transparent 66%),
+    radial-gradient(64vmax 52vmax at 14% 72%,rgba(92,68,196,.74) 0%,transparent 68%),
+    radial-gradient(52vmax 46vmax at 88% 92%,rgba(28,108,184,.70) 0%,transparent 66%),
+    linear-gradient(160deg,#061126 0%,#050b1d 55%,#080d22 100%)}
+  body.night::before{background:
+    radial-gradient(68vmax 48vmax at 50% 0%,rgba(96,6,6,.36) 0%,transparent 72%),
+    radial-gradient(52vmax 44vmax at 90% 65%,rgba(68,3,3,.24) 0%,transparent 70%),
+    #000}
   header{background:transparent;border-color:transparent}
-  section.card,#gate .box{border-radius:24px;border:1px solid rgba(255,255,255,.18);
+  /* Đảm bảo card chứa danh sách gợi ý mở luôn nổi lên trên card phía dưới */
+  section.card:focus-within{position:relative;z-index:4}
+  section.card,#gate .box{border-radius:24px;border:1px solid rgba(255,255,255,.24);
     background:var(--g-card,#0E1223);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 1px 0 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(255,255,255,.08),0 14px 34px rgba(0,0,0,.35)}
-  /* Ô nhập và bảng số luôn nền đặc để dễ đọc */
-  input,select{border-radius:14px;background:#0a1124;border-color:rgba(255,255,255,.2);box-shadow:inset 0 2px 5px rgba(0,0,0,.35)}
-  select option,select optgroup{background:#0E1223;color:#F8FAFC}
-  button{border-radius:999px;padding-left:16px;padding-right:16px;border-color:rgba(255,255,255,.24);
-    background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 12px rgba(0,0,0,.25)}
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.44),inset 1px 0 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.10),0 16px 40px rgba(0,0,0,.28)}
+  /* Ô nhập, select, bảng số và thẻ con: đồng bộ kính trong suốt cao */
+  input,select{border-radius:14px;background:var(--g-input,#0a1124);border-color:rgba(255,255,255,.24);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 2px 5px rgba(0,0,0,.24)}
+  input::placeholder{color:rgba(203,220,242,.58)}
+  select option,select optgroup{background:#0c1830;color:#F8FAFC}
+  button{border-radius:999px;padding-left:16px;padding-right:16px;border-color:rgba(255,255,255,.28);
+    background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 52%,rgba(255,255,255,.12) 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.54),inset 0 -1px 0 rgba(255,255,255,.10),0 6px 18px rgba(0,0,0,.20)}
+  button:hover{border-color:rgba(255,255,255,.44);background:linear-gradient(180deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,.09) 52%,rgba(255,255,255,.16) 100%)}
   #nightBtn{padding:8px 10px} .tabs button{padding:8px 6px}
   #gateBtn{color-scheme:light} /* khung nút Google theo nền sáng, để tối thì trình duyệt chèn nền trắng */
-  .tabs{border-radius:999px;background:rgba(3,8,22,.45);box-shadow:inset 0 2px 5px rgba(0,0,0,.35)} .tabs button{box-shadow:none}
-  .tabs button[aria-selected="true"],.tabs button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 10px rgba(0,0,0,.35)}
-  button.primary,.seg button[aria-pressed="true"],#updBar{background:linear-gradient(180deg,#4ade80,#22C55E);border-color:rgba(255,255,255,.45)}
+  .tabs{border-radius:999px;background:var(--g-input,rgba(3,8,22,.45));border:1px solid rgba(255,255,255,.18);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 2px 5px rgba(0,0,0,.22)}
+  .tabs button{box-shadow:none}
+  .tabs button[aria-selected="true"],.tabs button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.09));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.60),0 4px 12px rgba(0,0,0,.24)}
+  button.primary,.seg button[aria-pressed="true"],#updBar{
+    color:#04160b;border-color:rgba(187,247,208,.58);
+    background:linear-gradient(180deg,rgba(74,222,128,.82),rgba(22,163,74,.64));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.68),inset 0 -1px 0 rgba(6,78,59,.24),0 6px 20px rgba(34,197,94,.26)}
+  button.primary:hover,.seg button[aria-pressed="true"]:hover,#updBar:hover{
+    border-color:rgba(220,252,231,.76);
+    background:linear-gradient(180deg,rgba(110,231,158,.88),rgba(34,197,94,.70))}
   #resTable:not(:empty){border-radius:18px;padding:8px 12px}
-  .kpi,.warn,#resTable,#pin .pk{background:#0a1124;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)} .kpi{border-radius:18px} #pin .pk{border-radius:12px}
-  .logo{background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.05));border-color:rgba(255,255,255,.25)}
-  /* Kính mờ thật chỉ dùng cho lớp nổi trên nội dung (thanh ghim, gợi ý) — đỡ nặng máy */
+  #resTable tr:last-child td{border-bottom:none}
+  td{border-bottom-color:rgba(255,255,255,.12)}
+  .kpi,.warn,#resTable:not(:empty),#pin .pk{background:var(--g-sub,#0a1124);border:1px solid rgba(255,255,255,.18);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 6px 18px rgba(0,0,0,.16)}
+  .kpi{border-radius:18px} #pin .pk{border-radius:12px}
+  .kpi .law{border-radius:12px;background:var(--g-law,rgba(34,197,94,.09));border:1px solid rgba(255,255,255,.14);border-left:3px solid var(--accent);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+  .warn{border-radius:14px;background:var(--g-warn,rgba(245,158,11,.13));border-color:rgba(245,158,11,.34);border-left:3px solid var(--warn)}
+  .warn.bad{background:var(--g-bad,rgba(239,68,68,.15));border-color:rgba(239,68,68,.38);border-left-color:var(--err)}
+  .logo{background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.05));border-color:rgba(255,255,255,.30);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.52),0 6px 16px rgba(0,0,0,.22)}
+  #sky{box-shadow:0 0 0 1px rgba(255,255,255,.20),0 14px 36px rgba(0,0,0,.30)}
+  /* Kính mờ thật cho toàn bộ thẻ, thanh ghim, gợi ý và thanh cập nhật */
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-    html:not(.noglass){--g-card:linear-gradient(150deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 45%,rgba(255,255,255,.07)),rgba(6,12,30,.42);--g-pin:rgba(9,17,40,.62);--g-list:rgba(9,17,40,.86);--g-night:rgba(14,0,0,.88)}
-    html:not(.noglass) :is(#pin,#starList){-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+    html:not(.noglass){
+      --g-card:linear-gradient(148deg,rgba(255,255,255,.15) 0%,rgba(255,255,255,.03) 42%,rgba(255,255,255,.08) 100%),rgba(10,22,48,.16);
+      --g-sub:linear-gradient(155deg,rgba(255,255,255,.11) 0%,rgba(255,255,255,.02) 55%,rgba(255,255,255,.06) 100%),rgba(8,18,40,.14);
+      --g-input:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(6,14,34,.18);
+      --g-pin:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.03)),rgba(8,18,42,.26);
+      --g-list:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05)),rgba(9,19,44,.62);
+      --g-law:rgba(34,197,94,.09); --g-warn:rgba(245,158,11,.13); --g-bad:rgba(239,68,68,.15);
+      --g-night:linear-gradient(148deg,rgba(255,60,60,.08) 0%,rgba(255,25,25,.02) 48%,rgba(255,45,45,.05) 100%),rgba(14,0,0,.40);
+      --g-night-sub:linear-gradient(155deg,rgba(255,60,60,.07),rgba(255,20,20,.02)),rgba(18,0,0,.32);
+      --g-night-pin:linear-gradient(180deg,rgba(255,50,50,.09),rgba(20,0,0,.46)),rgba(12,0,0,.52);
+      --g-night-list:linear-gradient(160deg,rgba(255,55,55,.09),rgba(18,0,0,.62)),rgba(14,0,0,.78);
+    }
+    html:not(.noglass) #gate .box{-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%)}
+    html:not(.noglass) #pin{-webkit-backdrop-filter:blur(26px) saturate(210%);backdrop-filter:blur(26px) saturate(210%)}
+    html:not(.noglass) #starList{-webkit-backdrop-filter:blur(28px) saturate(210%);backdrop-filter:blur(28px) saturate(210%)}
+    html:not(.noglass) #updBar{-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}
   }
-  #pin,#starList{background:var(--g-pin,#0E1223);border-color:rgba(255,255,255,.22)}
-  #pin{border-radius:0 0 22px 22px;box-shadow:inset 0 -1px 0 rgba(255,255,255,.14),0 10px 30px rgba(0,0,0,.4)} #pin .pn{border-radius:0;background:none;box-shadow:none;padding:0}
-  #starList{background:var(--g-list,#0E1223);border-radius:20px} #starList div{border-radius:14px} #starList div[aria-selected="true"]{background:rgba(255,255,255,.14);box-shadow:none}
-  /* Night mode: giữ dáng kính nhưng chỉ đỏ/đen, không có ánh trắng */
-  body.night :is(section.card,#pin,#starList),body.night #gate .box{background:var(--g-night,#0e0000);border-color:#4a0d0d;box-shadow:inset 0 1px 0 rgba(255,60,60,.25)}
-  body.night :is(input,select,.tabs,.kpi,.warn,#resTable,#pin .pk){background:#120000;border-color:#4a0d0d;box-shadow:none}
-  body.night :is(button,.logo){background:linear-gradient(180deg,#2a0606,#140000);border-color:#5a1414;box-shadow:inset 0 1px 0 rgba(255,60,60,.25)}
-  body.night .tabs button:not([aria-selected="true"],[aria-pressed="true"]),body.night #pin .pn,body.night #pin .pb input{background:none;box-shadow:none}
-  body.night :is(button.primary,.seg button[aria-pressed="true"],#updBar){background:var(--accent);border-color:var(--accent)}
-  body.night #starList div[aria-selected="true"]{background:#2a0606} body.night select option,body.night select optgroup{background:#0a0000;color:#ff4d4d}
-  #pin .pb input{background:none;box-shadow:none} .tabs button:not([aria-selected="true"],[aria-pressed="true"]){background:none}
-  .slider-row input[type=range]{background:none!important;box-shadow:none}
+  #pin,#starList{background:var(--g-pin,#0E1223);border-color:rgba(255,255,255,.24)}
+  #pin{border-radius:0 0 22px 22px;box-shadow:inset 0 -1px 0 rgba(255,255,255,.20),0 12px 32px rgba(0,0,0,.34)}
+  #pin .pn{border-radius:0;background:none;box-shadow:none;padding:0;border:none}
+  #pin .pb{outline:none;border-color:rgba(74,222,128,.68);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 0 0 1px rgba(74,222,128,.28)}
+  #pin .pb:focus-within{outline:none;border-color:var(--ring);box-shadow:0 0 0 2px var(--ring)}
+  #starList{background:var(--g-list,#0E1223);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 20px 44px rgba(0,0,0,.48)}
+  #starList div{border-radius:14px}
+  #starList div[aria-selected="true"]{background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 3px 0 0 var(--accent)}
+  /* Night mode: kính đỏ/đen trong suốt dịu mắt, không có ánh trắng */
+  body.night :is(section.card,#gate .box){background:var(--g-night,#0e0000);border-color:rgba(255,60,60,.28);box-shadow:inset 0 1px 0 rgba(255,80,80,.26),0 12px 30px rgba(0,0,0,.6)}
+  body.night #pin{background:var(--g-night-pin,#0e0000);border-color:rgba(255,60,60,.30);box-shadow:inset 0 -1px 0 rgba(255,60,60,.22),0 12px 30px rgba(0,0,0,.7)}
+  body.night #starList{background:var(--g-night-list,#0e0000);border-color:rgba(255,60,60,.32);box-shadow:inset 0 1px 0 rgba(255,60,60,.24),0 18px 40px rgba(0,0,0,.85)}
+  body.night :is(input,select,.tabs,.kpi,.warn,#resTable:not(:empty),#pin .pk){background:var(--g-night-sub,#120000);border-color:rgba(255,60,60,.24);box-shadow:inset 0 1px 0 rgba(255,60,60,.16)}
+  body.night input::placeholder{color:rgba(210,72,72,.58)}
+  body.night td{border-bottom-color:rgba(255,60,60,.22)}
+  body.night .kpi .law{background:rgba(255,40,40,.08);border-color:rgba(255,60,60,.22);border-left-color:var(--accent);box-shadow:none}
+  body.night .warn{background:rgba(255,70,30,.10);border-color:rgba(255,90,50,.32);border-left-color:var(--warn)}
+  body.night .warn.bad{background:rgba(255,30,30,.12);border-color:rgba(255,40,40,.38);border-left-color:var(--err)}
+  body.night #pin .pb{border-color:rgba(255,60,60,.62);box-shadow:inset 0 1px 0 rgba(255,60,60,.22),0 0 0 1px rgba(255,48,48,.3)}
+  body.night :is(button,.logo){background:linear-gradient(180deg,rgba(255,55,55,.18),rgba(255,25,25,.05));border-color:rgba(255,70,70,.32);box-shadow:inset 0 1px 0 rgba(255,80,80,.26)}
+  body.night button:hover{border-color:rgba(255,85,85,.50);background:linear-gradient(180deg,rgba(255,60,60,.24),rgba(255,30,30,.08))}
+  body.night .tabs button:not([aria-selected="true"],[aria-pressed="true"]),body.night #pin .pn,body.night #pin .pb input{background:none;border:none;box-shadow:none}
+  body.night :is(button.primary,.seg button[aria-pressed="true"],#updBar){color:#000;background:linear-gradient(180deg,rgba(255,68,68,.84),rgba(195,24,24,.72));border-color:rgba(255,110,110,.45);box-shadow:inset 0 1px 0 rgba(255,130,130,.35)}
+  body.night #starList div[aria-selected="true"]{background:rgba(255,45,45,.20);box-shadow:inset 0 1px 0 rgba(255,80,80,.22),inset 3px 0 0 var(--accent)}
+  body.night select option,body.night select optgroup{background:#0a0000;color:#ff4d4d}
+  body.night #sky{box-shadow:0 0 0 1px rgba(255,60,60,.26),0 14px 36px rgba(0,0,0,.65)}
+  #pin .pb input{background:none;box-shadow:none;border:none}
+  .tabs button:not([aria-selected="true"],[aria-pressed="true"]){background:none;border-color:transparent;box-shadow:none}
+  /* Thanh trượt thời gian kiểu kính */
+  .slider-row input[type=range]{-webkit-appearance:none;appearance:none;background:none!important;box-shadow:none;border:none}
+  .slider-row input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.20);box-shadow:inset 0 1px 3px rgba(0,0,0,.28)}
+  .slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;
+    background:linear-gradient(155deg,rgba(255,255,255,.94),rgba(200,224,250,.78));border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(0,0,0,.38)}
+  .slider-row input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.20);box-shadow:inset 0 1px 3px rgba(0,0,0,.28)}
+  .slider-row input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;
+    background:linear-gradient(155deg,rgba(255,255,255,.94),rgba(200,224,250,.78));border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(0,0,0,.38)}
+  body.night .slider-row input[type=range]::-webkit-slider-runnable-track{background:rgba(255,40,40,.14);border-color:rgba(255,60,60,.28)}
+  body.night .slider-row input[type=range]::-webkit-slider-thumb{background:#ff4d4d;border-color:#ff7a7a;box-shadow:none}
+  body.night .slider-row input[type=range]::-moz-range-track{background:rgba(255,40,40,.14);border-color:rgba(255,60,60,.28)}
+  body.night .slider-row input[type=range]::-moz-range-thumb{background:#ff4d4d;border-color:#ff7a7a;box-shadow:none}
   /* Viên kính trượt giữa hai tab; trình duyệt cũ không có :has thì giữ kiểu đổi màu ở trên */
   @supports selector(:has(a)){
     .tabs{position:relative} .tabs button{position:relative}
-    .tabs button[aria-selected="true"],.tabs button[aria-pressed="true"],body.night .tabs button{background:none;box-shadow:none}
+    .tabs button[aria-selected="true"],.tabs button[aria-pressed="true"],body.night .tabs button{background:none;box-shadow:none;border-color:transparent}
     .tabs::before{content:'';position:absolute;inset:4px auto 4px 4px;width:calc((100% - 12px)/2);border-radius:999px;transition:transform .35s cubic-bezier(.22,1.3,.36,1);
-      background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 10px rgba(0,0,0,.35)}
+      background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.09));border:1px solid rgba(255,255,255,.30);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.62),0 4px 12px rgba(0,0,0,.26)}
     .tabs:has(> :last-child:is([aria-selected="true"],[aria-pressed="true"]))::before{transform:translateX(calc(100% + 4px))}
-    body.night .tabs::before{background:linear-gradient(180deg,#4a0d0d,#2a0606);box-shadow:inset 0 1px 0 rgba(255,60,60,.35)}
+    body.night .tabs::before{background:linear-gradient(180deg,rgba(255,55,55,.26),rgba(120,12,12,.36));border-color:rgba(255,70,70,.38);box-shadow:inset 0 1px 0 rgba(255,90,90,.30)}
   }
   @media (max-width:350px){.tabs button{font-size:14.5px}}
   /* Công tắc bật/tắt hiệu ứng kính ở cuối trang */
   .sw{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin:0;cursor:pointer}
   .sw input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
-  .sw i{position:relative;width:52px;height:30px;border-radius:99px;background:#55657d;transition:background .2s}
-  .sw i::after{content:'';position:absolute;inset:3px auto 3px 3px;width:24px;border-radius:99px;background:linear-gradient(145deg,#fff,#dbe6f2);box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .3s cubic-bezier(.22,1.3,.36,1)}
-  .sw :checked+i{background:#16a34a} .sw :checked+i::after{transform:translateX(22px)}
+  .sw i{position:relative;width:52px;height:30px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.28);transition:background .2s,border-color .2s}
+  .sw i::after{content:'';position:absolute;inset:2px auto 2px 2px;width:24px;border-radius:99px;
+    background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(210,228,248,.82));box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(0,0,0,.35);
+    transition:transform .3s cubic-bezier(.22,1.3,.36,1)}
+  .sw :checked+i{background:rgba(22,163,74,.78);border-color:rgba(134,239,172,.58)} .sw :checked+i::after{transform:translateX(22px)}
   .sw :focus-visible+i{outline:2px solid var(--ring);outline-offset:2px}
-  body.night .sw i{background:#3a0a0a} body.night .sw :checked+i{background:#8a1a1a} body.night .sw i::after{background:#ff4d4d}
-  /* Tắt kính: nền đặc, bỏ nền màu cho nhẹ máy */
+  body.night .sw i{background:#240404;border-color:#5a1414} body.night .sw :checked+i{background:#8a1a1a;border-color:#ff4d4d} body.night .sw i::after{background:#ff4d4d;box-shadow:none}
+  /* Tắt kính: nền đặc, bỏ nền màu cho nhẹ máy (cả chế độ Night) */
   html.noglass body::before{display:none}
+  html.noglass{--g-card:#0E1223;--g-sub:#0a1124;--g-input:#0a1124;--g-pin:#0E1223;--g-list:#0E1223;--g-law:rgba(255,255,255,.07);--g-warn:#1A1E2F;--g-bad:#1A1E2F;
+    --g-night:#0e0000;--g-night-sub:#120000;--g-night-pin:#0e0000;--g-night-list:#0e0000}
   @media (prefers-reduced-transparency:reduce){
-    html:not(.noglass){--g-card:initial;--g-pin:initial;--g-list:initial;--g-night:initial}
-    html:not(.noglass) :is(#pin,#starList){-webkit-backdrop-filter:none;backdrop-filter:none}
+    html:not(.noglass){--g-card:#0E1223;--g-sub:#0a1124;--g-input:#0a1124;--g-pin:#0E1223;--g-list:#0E1223;--g-law:rgba(255,255,255,.07);--g-warn:#1A1E2F;--g-bad:#1A1E2F;
+      --g-night:#0e0000;--g-night-sub:#120000;--g-night-pin:#0e0000;--g-night-list:#0e0000}
+    html:not(.noglass) :is(section.card,#gate .box,#pin,#starList,#updBar){-webkit-backdrop-filter:none;backdrop-filter:none}
   }
   @media (prefers-reduced-motion:reduce){*::before,*::after{transition:none!important}}
   @media print{body::before,#pin,#updBar{display:none} section.card{box-shadow:none}}
@@ -502,10 +581,10 @@ if (GOOGLE_CLIENT_ID && !gateAuthed()) {
     </details>
   </section>
 </main>
-<footer class="sign"><label class="sw"><input type="checkbox" role="switch" id="fx" checked><i></i><span data-i18n="fx"></span></label><br>© 2026 Khang Dang &middot; v1.15</footer>
+<footer class="sign"><label class="sw"><input type="checkbox" role="switch" id="fx" checked><i></i><span data-i18n="fx"></span></label><br>© 2026 Khang Dang &middot; v1.16</footer>
 <button id="updBar" data-i18n="upd" hidden></button>
 
-<script src="astro.js?v=42"></script><!-- ?v= luôn cùng số với VERSION trong sw.js -->
+<script src="astro.js?v=43"></script><!-- ?v= luôn cùng số với VERSION trong sw.js -->
 <script>
 (function () {
   'use strict';
@@ -1431,7 +1510,7 @@ if (GOOGLE_CLIENT_ID && !gateAuthed()) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
     // Có bản mới? So VERSION trong sw.js trên mạng với APP_VER của trang đang mở.
     // Kiểm tra lúc mở app, lúc quay lại app (từ nền) và lúc có mạng trở lại.
-    const APP_VER = 'azimuth-v42'; // luôn tăng cùng VERSION trong sw.js và astro.js?v=
+    const APP_VER = 'azimuth-v43'; // luôn tăng cùng VERSION trong sw.js và astro.js?v=
     const checkUpdate = async () => {
       if (!navigator.onLine || document.hidden) return;
       try {
