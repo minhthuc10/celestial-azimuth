@@ -3,6 +3,7 @@
  *  - Jean Meeus, "Astronomical Algorithms" 2nd ed.: ch.12 (sidereal time), ch.21 (precession),
  *    ch.22 (nutation, low precision), ch.23 (nutation/aberration of stars), ch.25 (Sun), ch.47 (Moon, rút gọn).
  *  - Paul Schlyter, "How to compute planetary positions" (Venus, Mars, Jupiter, Saturn + nhiễu động Jupiter/Saturn).
+ *  - Fred Espenak & Jean Meeus (NASA GSFC), "Polynomial Expressions for Delta T (ΔT)" (eclipse.gsfc.nasa.gov/SEcat5/deltatpoly.html).
  *  - Toạ độ sao J2000 + chuyển động riêng: Wikidata (P6257/P6258/P10752/P10751, nguồn gốc Hipparcos/SIMBAD);
  *    Adhara lấy từ Wikipedia (Epsilon Canis Majoris).
  */
@@ -13,10 +14,66 @@
   const asin = x => Math.asin(Math.max(-1, Math.min(1, x))) * R2D;
   const atan2 = (y, x) => Math.atan2(y, x) * R2D;
   const norm360 = x => ((x % 360) + 360) % 360;
-  const DELTA_T = 69.2; // TT − UT (giây), giá trị gần đúng cho giai đoạn 2020–2030
 
-  /* ---------- Thời gian ---------- */
+  /* ---------- Thời gian & ΔT = TT − UT (NASA / Espenak & Meeus) ---------- */
   const jdFromDate = d => d.getTime() / 86400000 + 2440587.5;
+  function deltaT(dateOrYear) {
+    const y = dateOrYear instanceof Date
+      ? dateOrYear.getUTCFullYear() + (dateOrYear.getUTCMonth() + 0.5) / 12
+      : +dateOrYear;
+    let t, u;
+    if (y < -500) {
+      u = (y - 1820) / 100;
+      return -20 + 32 * u * u;
+    } else if (y < 500) {
+      u = y / 100;
+      return 10583.6 - 1014.41 * u + 33.78311 * u ** 2 - 5.952053 * u ** 3
+        - 0.1798452 * u ** 4 + 0.022174192 * u ** 5 + 0.0090316521 * u ** 6;
+    } else if (y < 1600) {
+      u = (y - 1000) / 100;
+      return 1574.2 - 556.01 * u + 71.23472 * u ** 2 + 0.319781 * u ** 3
+        - 0.8503463 * u ** 4 - 0.005050998 * u ** 5 + 0.0083572073 * u ** 6;
+    } else if (y < 1700) {
+      t = y - 1600;
+      return 120 - 0.9808 * t - 0.01532 * t * t + t * t * t / 7129;
+    } else if (y < 1800) {
+      t = y - 1700;
+      return 8.83 + 0.1603 * t - 0.0059285 * t * t + 0.00013336 * t ** 3 - t ** 4 / 1174000;
+    } else if (y < 1860) {
+      t = y - 1800;
+      return 13.72 - 0.332447 * t + 0.0068612 * t ** 2 + 0.0041116 * t ** 3
+        - 0.00037436 * t ** 4 + 0.0000121272 * t ** 5 - 0.0000001699 * t ** 6 + 0.000000000875 * t ** 7;
+    } else if (y < 1900) {
+      t = y - 1860;
+      return 7.62 + 0.5737 * t - 0.251754 * t ** 2 + 0.01680668 * t ** 3
+        - 0.0004473624 * t ** 4 + t ** 5 / 233174;
+    } else if (y < 1920) {
+      t = y - 1900;
+      return -2.79 + 1.494119 * t - 0.0598939 * t ** 2 + 0.0061966 * t ** 3 - 0.000197 * t ** 4;
+    } else if (y < 1941) {
+      t = y - 1920;
+      return 21.20 + 0.84493 * t - 0.076100 * t * t + 0.0020936 * t ** 3;
+    } else if (y < 1961) {
+      t = y - 1950;
+      return 29.07 + 0.407 * t - t * t / 233 + t ** 3 / 2547;
+    } else if (y < 1986) {
+      t = y - 1975;
+      return 45.45 + 1.067 * t - t * t / 260 - t ** 3 / 718;
+    } else if (y < 2005) {
+      t = y - 2000;
+      return 63.86 + 0.3345 * t - 0.060374 * t ** 2 + 0.0017275 * t ** 3
+        + 0.000651814 * t ** 4 + 0.00002373599 * t ** 5;
+    } else if (y < 2050) {
+      t = y - 2000;
+      return 62.92 + 0.32217 * t + 0.005589 * t * t;
+    } else if (y < 2150) {
+      u = (y - 1820) / 100;
+      return -20 + 32 * u * u - 0.5628 * (2150 - y);
+    } else {
+      u = (y - 1820) / 100;
+      return -20 + 32 * u * u;
+    }
+  }
 
   /* ---------- Nutation & obliquity (Meeus ch.22, low precision) ---------- */
   function nutation(T) {
@@ -286,13 +343,14 @@
 
   /** compute(id, Date UTC, lat (+N), lon (+E)) → kết quả đầy đủ */
   function compute(id, date, lat, lon) {
-    const jd = jdFromDate(date), jde = jd + DELTA_T / 86400;
+    const dt = deltaT(date);
+    const jd = jdFromDate(date), jde = jd + dt / 86400;
     const T = (jde - 2451545) / 36525;
     const nut = nutation(T);
     const g = gast(jd, nut);
     const eq = equatorial(id, jde);
     const h = horizontal(eq.ra, eq.dec, g, lat, lon);
-    const out = { id, ra: eq.ra, dec: eq.dec, sha: norm360(360 - eq.ra), ghaAries: g, gha: h.gha, lha: h.lha, hc: h.hc, zn: h.zn };
+    const out = { id, ra: eq.ra, dec: eq.dec, sha: norm360(360 - eq.ra), ghaAries: g, gha: h.gha, lha: h.lha, hc: h.hc, zn: h.zn, deltaT: dt };
     if (id === 'moon') { // Parallax: độ cao tâm Trăng nhìn từ mặt đất
       out.hp = eq.hp; out.sd = eq.sd; out.hcGeo = h.hc;
       out.hc = h.hc - eq.hp * cos(h.hc);
@@ -348,7 +406,7 @@
 
   /** Vị trí Az/Alt của mọi thiên thể (định vị + phụ) tại thời điểm và vị trí cho trước — dùng cho bản đồ bầu trời */
   function skyPositions(date, lat, lon) {
-    const jd = jdFromDate(date), jde = jd + DELTA_T / 86400;
+    const jd = jdFromDate(date), jde = jd + deltaT(date) / 86400;
     const T = (jde - 2451545) / 36525;
     const g = gast(jd, nutation(T));
     const pts = {};
@@ -398,7 +456,7 @@
     return { limit, over: limit != null && +Math.abs(error).toFixed(2) > +limit.toFixed(2) };
   }
 
-  const api = { compute, compassError, compassLimit, sunRiseSet, skyPositions, CONSTELLATIONS, EXTRA, lineKey, BODIES, STARS, jdFromDate, nutation, gast, sun, moon, planet, starApparent, horizontal, norm360, DELTA_T };
+  const api = { compute, compassError, compassLimit, sunRiseSet, skyPositions, CONSTELLATIONS, EXTRA, lineKey, BODIES, STARS, jdFromDate, deltaT, nutation, gast, sun, moon, planet, starApparent, horizontal, norm360 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.Astro = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

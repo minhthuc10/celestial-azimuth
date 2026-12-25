@@ -80,6 +80,18 @@ for (const [d, la, lo, z, rise, set] of [['2026-12-23', 10.75, 106.7, 7, '06:07'
   console.log(`${ok ? 'OK  ' : 'FAIL'} mọc/lặn ${d} ${la},${lo}: ${got} (USNO ${rise} ${set})`);
 }
 
+// ΔT (TT − UT) theo polynomial của NASA / Espenak & Meeus — kiểm tra các mốc năm và kiểu Date
+for (const [y, exp] of [[1950, 29.07], [1975, 45.45], [2000, 63.86], [2010, 66.70], [2026.5, 75.38], [2050, 93.00], [2100, 202.74]]) {
+  const got = A.deltaT(y), ok = Math.abs(got - exp) <= 0.02;
+  if (!ok) fail++;
+  console.log(`${ok ? 'OK  ' : 'FAIL'} ΔT(${y}): got ${got.toFixed(2)}s exp ${exp.toFixed(2)}s`);
+}
+{
+  const got = A.deltaT(new Date(Date.UTC(2000, 0, 15))), ok = Math.abs(got - 63.87) <= 0.05;
+  if (!ok) fail++;
+  console.log(`${ok ? 'OK  ' : 'FAIL'} ΔT(Date 2000-01-15): got ${got.toFixed(2)}s`);
+}
+
 // Số phiên bản phải giống nhau ở 3 chỗ, nếu không app offline hỏng hoặc thanh cập nhật hiện hoài
 const fs = require('fs'), rd = f => fs.readFileSync(__dirname + '/' + f, 'utf8');
 const vs = [rd('sw.js').match(/VERSION = 'azimuth-v(\d+)'/)[1], rd('index.html').match(/APP_VER = 'azimuth-v(\d+)'/)[1], rd('index.html').match(/astro\.js\?v=(\d+)"/)[1]];
