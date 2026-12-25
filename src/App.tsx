@@ -18,7 +18,7 @@ import {
   Sunrise,
   Sunset,
 } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import {
   GlassButton,
@@ -232,8 +232,8 @@ export default function App() {
 
   const t = I18N[lang]
 
-  // Apply theme classes & theme-color meta tag
-  useEffect(() => {
+  // Apply theme classes & theme-color meta tag synchronously before paint/GlassLens measurement
+  useLayoutEffect(() => {
     const el = document.documentElement
     el.classList.toggle('dark', theme === 'dark' || theme === 'night')
     el.classList.toggle('night', theme === 'night')
@@ -298,7 +298,7 @@ export default function App() {
   useEffect(() => {
     if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return
     navigator.serviceWorker.register('sw.js').catch(() => {})
-    const appVer = window.__APP_VER__ || 'azimuth-v47'
+    const appVer = window.__APP_VER__ || 'azimuth-v48'
     const checkUpdate = async () => {
       if (!navigator.onLine || document.hidden) return
       try {
@@ -802,6 +802,22 @@ export default function App() {
         ? 'bg-[#f5f5f7] text-[#111111] font-semibold'
         : 'bg-[#111111] text-[#ffffff] font-semibold'
 
+  // High-contrast monochrome active pill for all GlassTabs (Light >18:1, Dark >17:1, Night >5.8:1)
+  const tabHighlightClass =
+    theme === 'night'
+      ? 'bg-[#ff3030]'
+      : theme === 'dark'
+        ? 'bg-[#f5f5f7] shadow-[0_1px_3px_rgba(0,0,0,0.45)]'
+        : 'bg-[#111111] shadow-[0_1px_3px_rgba(0,0,0,0.22)]'
+
+  const themeTabsClass =
+    'mono-tabs flex flex-1 sm:flex-none [&>[role=radio]]:flex-1 [&>[role=radio]]:min-w-0 sm:[&>[role=radio]]:flex-none sm:[&>[role=radio]]:min-w-[82px]'
+  const fullTabsClass = 'mono-tabs flex w-full [&>[role=radio]]:flex-1 [&>[role=radio]]:min-w-0'
+  const hemiTabsClass =
+    'mono-tabs flex h-[44px] min-w-[96px] [&>[role=radio]]:h-9 [&>[role=radio]]:flex-1 [&>[role=radio]]:px-3'
+  const skyTabsClass =
+    'mono-tabs flex w-full md:w-auto [&>[role=radio]]:flex-1 [&>[role=radio]]:min-w-0 md:[&>[role=radio]]:flex-none md:[&>[role=radio]]:px-4'
+
   const controlColor = theme === 'night' ? '#ff3030' : theme === 'dark' ? '#f5f5f7' : '#111111'
   const controlTheme = theme === 'light' ? 'light' : 'dark'
 
@@ -812,7 +828,7 @@ export default function App() {
       <div className="min-h-dvh overflow-x-clip pb-10">
         {/* FLOATING PINNED RESULT BAR (WebGL2 GlassCard over scrolled content, plain cells inside — no glass-on-glass) */}
         {pinVisible && (
-          <div className="no-print fixed inset-x-0 top-0 z-30 mx-auto max-w-[1100px] px-3 pt-[calc(env(safe-area-inset-top)+8px)]">
+          <div className="no-print fixed inset-x-0 top-0 z-30 mx-auto max-w-[1160px] px-3 pt-[calc(env(safe-area-inset-top)+8px)] sm:px-4">
             <GlassCard surface="frosted" className="w-full rounded-[24px] p-2.5">
               <div className="flex flex-col gap-2">
                 <button
@@ -832,31 +848,31 @@ export default function App() {
                   ) : (
                     <span className="truncate font-medium text-[var(--ink)]">{pos.err || tm.err}</span>
                   )}
-                  <span className="inline-flex shrink-0 items-center gap-0.5 font-medium text-[var(--ink)]">
+                  <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-[var(--ink)]">
                     {t.jump_result}
                     <ChevronRight className="size-3.5" />
                   </span>
                 </button>
 
-                <div className="grid grid-cols-4 gap-1.5">
-                  <div className="rounded-xl border border-black/10 bg-black/[0.04] px-2 py-1.5 dark:border-white/12 dark:bg-white/[0.05]">
-                    <div className="text-[10px] uppercase tracking-wide text-[var(--ink-muted)]">Zn</div>
+                <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+                  <div className="rounded-xl border border-[var(--line)] bg-white/85 px-2.5 py-1.5 dark:bg-[#111113]/85 night:bg-[#110000]/90">
+                    <div className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-muted)]">Zn</div>
                     <div className="mono truncate text-base font-semibold leading-tight text-[var(--ink)]">
                       {calc ? `${zn1(calc.r.zn)}°` : '—'}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-black/10 bg-black/[0.04] px-2 py-1.5 dark:border-white/12 dark:bg-white/[0.05]">
-                    <div className="text-[10px] uppercase tracking-wide text-[var(--ink-muted)]">Hc</div>
+                  <div className="rounded-xl border border-[var(--line)] bg-white/85 px-2.5 py-1.5 dark:bg-[#111113]/85 night:bg-[#110000]/90">
+                    <div className="text-[11px] font-medium uppercase tracking-wide text-[var(--ink-muted)]">Hc</div>
                     <div
-                      className={`mono truncate text-base font-semibold leading-tight ${
+                      className={`mono truncate text-base font-semibold leading-tight text-[var(--ink)] ${
                         calc && calc.r.hc < BELOW ? 'underline decoration-2 underline-offset-2' : ''
                       }`}
                     >
                       {calc ? `${deg1(calc.r.hc)}°` : '—'}
                     </div>
                   </div>
-                  <label className="rounded-xl border border-black/30 bg-black/[0.04] px-2 py-1.5 focus-within:ring-2 focus-within:ring-[var(--ink)] dark:border-white/35 dark:bg-white/[0.06]">
-                    <span className="block text-[10px] uppercase tracking-wide text-[var(--ink-muted)]">Gyro °</span>
+                  <label className="rounded-xl border border-[var(--input-border)] bg-white/90 px-2.5 py-1.5 focus-within:ring-2 focus-within:ring-[var(--ink)] dark:bg-[#151518]/90 night:bg-[#160000]/95">
+                    <span className="block text-[11px] font-medium uppercase tracking-wide text-[var(--ink-muted)]">Gyro °</span>
                     <input
                       type="number"
                       inputMode="decimal"
@@ -869,12 +885,12 @@ export default function App() {
                       className="mono w-full bg-transparent text-base font-semibold leading-tight text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]"
                     />
                   </label>
-                  <div className="rounded-xl border border-black/10 bg-black/[0.04] px-2 py-1.5 dark:border-white/12 dark:bg-white/[0.05]">
-                    <div className="truncate text-[10px] uppercase tracking-wide text-[var(--ink-muted)]">
+                  <div className="rounded-xl border border-[var(--line)] bg-white/85 px-2.5 py-1.5 dark:bg-[#111113]/85 night:bg-[#110000]/90">
+                    <div className="truncate text-[11px] font-medium uppercase tracking-wide text-[var(--ink-muted)]">
                       {calc ? calc.pinLbl : 'Gyro Err'}
                     </div>
                     <div
-                      className={`mono truncate text-base font-semibold leading-tight ${
+                      className={`mono truncate text-base font-semibold leading-tight text-[var(--ink)] ${
                         calc?.pinErrBad ? 'underline decoration-2 underline-offset-2' : ''
                       }`}
                     >
@@ -890,12 +906,12 @@ export default function App() {
         {/* HEADER — Floating Liquid Glass controls over plain monochrome canvas */}
         <header
           ref={headerRef}
-          className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-x-3 gap-y-2.5 px-3 pb-2 pt-5 sm:flex-nowrap sm:px-4 sm:pt-4"
+          className="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-x-3 gap-y-3 px-3 pb-2 pt-5 sm:flex-nowrap sm:px-4 sm:pt-4"
         >
           <div className="flex min-w-0 items-center gap-2.5">
             <div
               aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-[14px] border border-black/10 bg-white text-[#111111] dark:border-white/15 dark:bg-[#0d0d0d] dark:text-[#f5f5f7] night:border-[#4a0d0d] night:bg-[#0a0000] night:text-[#ff4d4d]"
+              className="grid size-10 shrink-0 place-items-center rounded-[14px] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]"
             >
               <svg
                 viewBox="0 0 58 48"
@@ -917,12 +933,15 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex w-full shrink-0 items-center justify-between gap-2 sm:w-auto sm:justify-end">
+          <div className="flex w-full shrink-0 items-center gap-2.5 sm:w-auto sm:justify-end">
             <GlassTabs
+              key={`theme-${theme}`}
               aria-label={t.theme_group}
               size="md"
               value={theme}
               onValueChange={setTheme}
+              highlightClassName={tabHighlightClass}
+              className={themeTabsClass}
               options={[
                 { value: 'light', label: t.theme_light, icon: <Sun className="size-4" />, 'aria-label': t.theme_light },
                 { value: 'dark', label: t.theme_dark, icon: <Moon className="size-4" />, 'aria-label': t.theme_dark },
@@ -931,28 +950,29 @@ export default function App() {
             />
 
             <GlassButton
+              key={`lang-${theme}`}
               size="md"
               aria-label="Language"
               title={t.lang_title}
               onClick={() => setLang((prev) => (prev === 'vi' ? 'en' : 'vi'))}
-              className="mono min-w-11 px-3.5 font-semibold"
+              className="mono min-w-12 shrink-0 px-3.5 font-semibold"
             >
               {t.lang_next}
             </GlassButton>
           </div>
         </header>
 
-        {/* MAIN GRID */}
-        <main className="mx-auto grid max-w-[1100px] grid-cols-1 gap-4 px-3 py-3 sm:px-4 lg:grid-cols-2 lg:items-start">
+        {/* MAIN GRID — Mobile: 1 col | Tablet (md): 2x2 inputs + full Result + full Sky | Desktop (lg): Left inputs + Sticky Right Result + full Sky */}
+        <main className="mx-auto grid max-w-[1160px] grid-cols-1 gap-3.5 px-3 py-3 sm:px-4 md:grid-cols-2 md:gap-4 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:items-start lg:gap-5">
           {/* 1 · POSITION */}
-          <section className="content-panel p-4 sm:p-5" aria-labelledby="h-pos">
-            <h2 id="h-pos" className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+          <section className="content-panel p-4 sm:p-5 lg:col-start-1" aria-labelledby="h-pos">
+            <h2 id="h-pos" className="mb-3.5 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
               {t.h_pos}
             </h2>
 
-            <div className="flex flex-wrap items-end gap-2">
-              <div className="w-[84px]">
-                <label htmlFor="latD" className="mb-1 block text-xs text-[var(--ink-muted)]">
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto] items-end gap-2.5">
+              <div>
+                <label htmlFor="latD" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
                   Latitude °
                 </label>
                 <input
@@ -969,8 +989,8 @@ export default function App() {
                   }}
                 />
               </div>
-              <div className="w-[100px]">
-                <label htmlFor="latM" className="mb-1 block text-xs text-[var(--ink-muted)]">
+              <div>
+                <label htmlFor="latM" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
                   {t.min}
                 </label>
                 <input
@@ -989,9 +1009,10 @@ export default function App() {
                   }}
                 />
               </div>
-              <div className="pb-0.5">
-                <span className="mb-1 block text-xs text-[var(--ink-muted)]">N/S</span>
+              <div>
+                <span className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">N/S</span>
                 <GlassTabs
+                  key={`lath-${theme}`}
                   aria-label="Latitude hemisphere"
                   size="md"
                   value={latH}
@@ -999,6 +1020,8 @@ export default function App() {
                     handlePosEdit()
                     setLatH(v)
                   }}
+                  highlightClassName={tabHighlightClass}
+                  className={hemiTabsClass}
                   options={[
                     { value: 'N', label: 'N' },
                     { value: 'S', label: 'S' },
@@ -1007,9 +1030,9 @@ export default function App() {
               </div>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-end gap-2">
-              <div className="w-[84px]">
-                <label htmlFor="lonD" className="mb-1 block text-xs text-[var(--ink-muted)]">
+            <div className="mt-3 grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto] items-end gap-2.5">
+              <div>
+                <label htmlFor="lonD" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
                   Longitude °
                 </label>
                 <input
@@ -1026,8 +1049,8 @@ export default function App() {
                   }}
                 />
               </div>
-              <div className="w-[100px]">
-                <label htmlFor="lonM" className="mb-1 block text-xs text-[var(--ink-muted)]">
+              <div>
+                <label htmlFor="lonM" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
                   {t.min}
                 </label>
                 <input
@@ -1046,9 +1069,10 @@ export default function App() {
                   }}
                 />
               </div>
-              <div className="pb-0.5">
-                <span className="mb-1 block text-xs text-[var(--ink-muted)]">E/W</span>
+              <div>
+                <span className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">E/W</span>
                 <GlassTabs
+                  key={`lonh-${theme}`}
                   aria-label="Longitude hemisphere"
                   size="md"
                   value={lonH}
@@ -1056,6 +1080,8 @@ export default function App() {
                     handlePosEdit()
                     setLonH(v)
                   }}
+                  highlightClassName={tabHighlightClass}
+                  className={hemiTabsClass}
                   options={[
                     { value: 'E', label: 'E' },
                     { value: 'W', label: 'W' },
@@ -1064,14 +1090,14 @@ export default function App() {
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-2">
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
               <GlassButton
                 material="tinted"
                 size="md"
                 icon={<LocateFixed className="size-4" />}
                 iconPosition="start"
                 onClick={handleToggleGps}
-                className={primaryCtaClass}
+                className={`w-full sm:w-auto ${primaryCtaClass}`}
               >
                 {gpsRunning ? `${t.gps_stop} · ${Math.floor(gpsElapsed / 60)}:${pad(gpsElapsed % 60)}` : t.gps}
               </GlassButton>
@@ -1083,6 +1109,7 @@ export default function App() {
                     stopGps()
                     applyGpsPosition(c)
                   }}
+                  className="w-full sm:w-auto"
                 >
                   {t.gps_use}
                 </GlassButton>
@@ -1103,18 +1130,20 @@ export default function App() {
           </section>
 
           {/* 2 · TIME */}
-          <section className="content-panel p-4 sm:p-5" aria-labelledby="h-time">
-            <h2 id="h-time" className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+          <section className="content-panel p-4 sm:p-5 lg:col-start-1" aria-labelledby="h-time">
+            <h2 id="h-time" className="mb-3.5 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
               {t.h_time}
             </h2>
 
             <div className="mb-3.5">
               <GlassTabs
+                key={`timemode-${theme}`}
                 aria-label="Time mode"
                 size="md"
                 value={timeMode}
                 onValueChange={handleTimeModeChange}
-                className="w-full"
+                highlightClassName={tabHighlightClass}
+                className={fullTabsClass}
                 options={[
                   { value: 'utc', label: 'UTC' },
                   { value: 'zt', label: "Ship's time + ZD" },
@@ -1123,9 +1152,9 @@ export default function App() {
             </div>
 
             {timeMode === 'utc' ? (
-              <div className="flex flex-wrap items-end gap-2">
-                <div className="min-w-[148px] flex-1">
-                  <label htmlFor="utcDate" className="mb-1 block text-xs text-[var(--ink-muted)]">
+              <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-end gap-2.5">
+                <div>
+                  <label htmlFor="utcDate" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
                     {t.utc_date}
                   </label>
                   <input
@@ -1138,8 +1167,8 @@ export default function App() {
                     onChange={(e) => setUtcDate(e.target.value)}
                   />
                 </div>
-                <div className="w-[132px]">
-                  <label htmlFor="utcTime" className="mb-1 block text-xs text-[var(--ink-muted)]">
+                <div>
+                  <label htmlFor="utcTime" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
                     {t.utc_time}
                   </label>
                   <input
@@ -1160,9 +1189,9 @@ export default function App() {
               </div>
             ) : (
               <>
-                <div className="flex flex-wrap items-end gap-2">
-                  <div className="min-w-[144px] flex-1">
-                    <label htmlFor="ztDate" className="mb-1 block text-xs text-[var(--ink-muted)]">
+                <div className="grid grid-cols-2 items-end gap-2.5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_88px]">
+                  <div className="col-span-2 lg:col-span-1">
+                    <label htmlFor="ztDate" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
                       {t.zt_date}
                     </label>
                     <input
@@ -1175,8 +1204,8 @@ export default function App() {
                       onChange={(e) => setZtDate(e.target.value)}
                     />
                   </div>
-                  <div className="w-[126px]">
-                    <label htmlFor="ztTime" className="mb-1 block text-xs text-[var(--ink-muted)]">
+                  <div>
+                    <label htmlFor="ztTime" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
                       Zone Time
                     </label>
                     <input
@@ -1194,8 +1223,8 @@ export default function App() {
                       }}
                     />
                   </div>
-                  <div className="w-[82px]">
-                    <label htmlFor="zd" className="mb-1 block text-xs text-[var(--ink-muted)]">
+                  <div>
+                    <label htmlFor="zd" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
                       {t.zd}
                     </label>
                     <input
@@ -1219,15 +1248,21 @@ export default function App() {
               </>
             )}
 
-            <div className="mt-3.5 flex items-center gap-2">
-              <GlassButton size="md" icon={<Clock className="size-4" />} iconPosition="start" onClick={handleSetNow}>
+            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5">
+              <GlassButton
+                size="md"
+                icon={<Clock className="size-4" />}
+                iconPosition="start"
+                onClick={handleSetNow}
+                className="w-full sm:w-auto"
+              >
                 {t.now}
               </GlassButton>
+              {tm.date && <div className="mono text-sm font-medium text-[var(--ink)]">UTC: {fmtHMS(tm.date)}</div>}
             </div>
 
-            {tm.date && <div className="mono mt-3 text-sm text-[var(--ink)]">UTC: {fmtHMS(tm.date)}</div>}
             {sunInfo && (
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-muted)]">
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-muted)]">
                 {'allDay' in sunInfo ? (
                   <span>{sunInfo.allDay}</span>
                 ) : (
@@ -1247,14 +1282,14 @@ export default function App() {
           </section>
 
           {/* 3 · CELESTIAL BODY */}
-          <section className="content-panel p-4 sm:p-5" aria-labelledby="h-body">
-            <h2 id="h-body" className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+          <section className="content-panel p-4 sm:p-5 lg:col-start-1" aria-labelledby="h-body">
+            <h2 id="h-body" className="mb-3.5 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
               {t.h_body}
             </h2>
 
             <div className="space-y-3.5">
               <div>
-                <div className="mb-1.5 text-xs text-[var(--ink-muted)]">{t.star_filter}</div>
+                <div className="mb-1.5 text-xs font-medium text-[var(--ink-muted)]">{t.star_filter}</div>
                 <GlassSearch
                   label={t.star_filter}
                   placeholder={t.star_ph}
@@ -1268,11 +1303,13 @@ export default function App() {
 
               <div>
                 <GlassTabs
+                  key={`starsort-${theme}`}
                   aria-label="Star sort order"
                   size="md"
                   value={starSort}
                   onValueChange={setStarSort}
-                  className="w-full"
+                  highlightClassName={tabHighlightClass}
+                  className={fullTabsClass}
                   options={[
                     { value: 'name', label: t.sort_name },
                     { value: 'mag', label: t.sort_mag },
@@ -1301,14 +1338,14 @@ export default function App() {
           </section>
 
           {/* 4 · OBSERVED BEARING */}
-          <section className="content-panel p-4 sm:p-5" aria-labelledby="h-brg">
-            <h2 id="h-brg" className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+          <section className="content-panel p-4 sm:p-5 lg:col-start-1" aria-labelledby="h-brg">
+            <h2 id="h-brg" className="mb-3.5 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
               {t.h_brg}
             </h2>
 
-            <div className="flex flex-wrap items-end gap-2">
-              <div className="w-[144px]">
-                <label htmlFor="brg" className="mb-1 block text-xs text-[var(--ink-muted)]">
+            <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
+              <div>
+                <label htmlFor="brg" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
                   Gyro bearing °
                 </label>
                 <input
@@ -1326,9 +1363,9 @@ export default function App() {
               </div>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-end gap-2">
-              <div className="w-[144px]">
-                <label htmlFor="mbrg" className="mb-1 block text-xs text-[var(--ink-muted)]">
+            <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2.5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_auto]">
+              <div className="col-span-2 lg:col-span-1">
+                <label htmlFor="mbrg" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
                   Magnetic bearing °
                 </label>
                 <input
@@ -1344,8 +1381,8 @@ export default function App() {
                   onChange={(e) => setMbrg(e.target.value)}
                 />
               </div>
-              <div className="w-[104px]">
-                <label htmlFor="vari" className="mb-1 block text-xs text-[var(--ink-muted)]">
+              <div>
+                <label htmlFor="vari" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
                   Variation °
                 </label>
                 <input
@@ -1361,13 +1398,16 @@ export default function App() {
                   onChange={(e) => setVari(e.target.value)}
                 />
               </div>
-              <div className="pb-0.5">
-                <span className="mb-1 block text-xs text-[var(--ink-muted)]">E/W</span>
+              <div>
+                <span className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">E/W</span>
                 <GlassTabs
+                  key={`varh-${theme}`}
                   aria-label="Variation direction"
                   size="md"
                   value={varH}
                   onValueChange={setVarH}
+                  highlightClassName={tabHighlightClass}
+                  className={hemiTabsClass}
                   options={[
                     { value: 'E', label: 'E' },
                     { value: 'W', label: 'W' },
@@ -1379,14 +1419,14 @@ export default function App() {
             <p className="mt-3 text-xs leading-relaxed text-[var(--ink-muted)]">{t.brg_hint}</p>
           </section>
 
-          {/* RESULT (follows section 4 on mobile; pinned right column rows 1–4 on desktop) */}
+          {/* RESULT (Mobile: full width below 4 | Tablet: full width spanning 2 cols | Desktop: right col rows 1–4) */}
           <section
             ref={resultRef}
             id="resultCard"
-            className="content-panel p-4 sm:p-5 lg:col-start-2 lg:row-start-1 lg:row-span-4"
+            className="content-panel p-4 sm:p-5 md:col-span-2 lg:col-span-1 lg:col-start-2 lg:row-span-4 lg:row-start-1"
             aria-labelledby="h-res"
           >
-            <h2 id="h-res" className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+            <h2 id="h-res" className="mb-3.5 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
               {t.h_res}
             </h2>
 
@@ -1398,14 +1438,14 @@ export default function App() {
               <>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="content-subpanel p-3.5">
-                    <div className="text-xs text-[var(--ink-muted)]">Zn — True Azimuth</div>
+                    <div className="text-xs font-medium text-[var(--ink-muted)]">Zn — True Azimuth</div>
                     <div className="mono mt-1 text-[28px] font-semibold leading-tight tracking-tight">
                       {zn1(calc.r.zn)}°
                     </div>
                     <div className="mono mt-0.5 text-xs text-[var(--ink-muted)]">{dm(calc.r.zn)}</div>
                   </div>
                   <div className="content-subpanel p-3.5">
-                    <div className="text-xs text-[var(--ink-muted)]">Hc — Altitude</div>
+                    <div className="text-xs font-medium text-[var(--ink-muted)]">Hc — Altitude</div>
                     <div className="mono mt-1 text-[28px] font-semibold leading-tight tracking-tight">
                       {deg1(calc.r.hc)}°
                     </div>
@@ -1415,7 +1455,7 @@ export default function App() {
                   {calc.gyroBox && (
                     <div className="content-subpanel col-span-2 p-3.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs text-[var(--ink-muted)]">{calc.gyroBox.title}</span>
+                        <span className="text-xs font-medium text-[var(--ink-muted)]">{calc.gyroBox.title}</span>
                         {calc.gyroBox.limit && calc.gyroBox.limit.limit != null && (
                           <span
                             className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
@@ -1423,7 +1463,7 @@ export default function App() {
                                 ? theme === 'night'
                                   ? 'bg-[#ff3030] text-black'
                                   : 'bg-[#111111] text-white dark:bg-[#f5f5f7] dark:text-[#111111]'
-                                : 'border border-black/20 text-[var(--ink)] dark:border-white/25'
+                                : 'border border-[var(--input-border)] text-[var(--ink)]'
                             }`}
                           >
                             {calc.gyroBox.limit.over ? t.lim_over : t.lim_ok}
@@ -1462,7 +1502,7 @@ export default function App() {
                   {calc.magBox && (
                     <div className="content-subpanel col-span-2 p-3.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs text-[var(--ink-muted)]">{calc.magBox.title}</span>
+                        <span className="text-xs font-medium text-[var(--ink-muted)]">{calc.magBox.title}</span>
                         {calc.magBox.limit && calc.magBox.limit.limit != null && (
                           <span
                             className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
@@ -1470,7 +1510,7 @@ export default function App() {
                                 ? theme === 'night'
                                   ? 'bg-[#ff3030] text-black'
                                   : 'bg-[#111111] text-white dark:bg-[#f5f5f7] dark:text-[#111111]'
-                                : 'border border-black/20 text-[var(--ink)] dark:border-white/25'
+                                : 'border border-[var(--input-border)] text-[var(--ink)]'
                             }`}
                           >
                             {calc.magBox.limit.over ? t.lim_over : t.lim_ok}
@@ -1519,7 +1559,7 @@ export default function App() {
                         className={`rounded-[14px] border px-3 py-2.5 text-[13px] leading-relaxed ${
                           w.severe
                             ? 'border-[var(--ink)] border-l-[3px] bg-[var(--surface-sub)] font-medium text-[var(--ink)]'
-                            : 'border-[var(--line)] border-l-[3px] border-l-[var(--ink-muted)] bg-[var(--surface-sub)] text-[var(--ink-muted)]'
+                            : 'border-[var(--line)] border-l-[3px] border-l-[var(--ink-muted)] bg-[var(--surface-sub)] text-[var(--ink)]'
                         }`}
                       >
                         {w.text}
@@ -1533,7 +1573,7 @@ export default function App() {
                     type="button"
                     aria-expanded={detailsOpen}
                     onClick={() => setDetailsOpen((o) => !o)}
-                    className="flex min-h-11 w-full items-center justify-between text-left text-sm font-medium text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                    className="flex min-h-11 w-full items-center justify-between text-left text-sm font-medium text-[var(--ink)] hover:opacity-80"
                   >
                     <span>{t.more_res}</span>
                     <ChevronDown
@@ -1571,8 +1611,8 @@ export default function App() {
           </section>
 
           {/* 5 · SKY VIEW */}
-          <section className="content-panel p-4 sm:p-5 lg:col-span-2" aria-labelledby="h-sky">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <section className="content-panel p-4 sm:p-5 md:col-span-2 lg:col-span-2" aria-labelledby="h-sky">
+            <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
               <h2 id="h-sky" className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                 {t.h_sky}
               </h2>
@@ -1584,7 +1624,7 @@ export default function App() {
                 <GlassPopoverContent over="edge" side="bottom" align="end" className="w-[min(340px,calc(100vw-2rem))]">
                   <GlassPopoverTitle>{t.more_sky}</GlassPopoverTitle>
                   <GlassPopoverDescription>
-                    <label htmlFor="compOffset" className="mb-1.5 mt-2 block text-xs text-[var(--ink-muted)]">
+                    <label htmlFor="compOffset" className="mb-1.5 mt-2 block text-xs font-medium text-[var(--ink-muted)]">
                       {t.comp_offset}
                     </label>
                     <input
@@ -1610,48 +1650,70 @@ export default function App() {
             </div>
 
             <div className="flex flex-col items-center gap-3.5">
-              <GlassTabs
-                aria-label="Sky view mode"
-                size="md"
-                value={skyMode}
-                onValueChange={setSkyMode}
-                options={[
-                  { value: 'disk', label: t.mode_disk },
-                  { value: 'sphere', label: t.mode_sphere },
-                ]}
-              />
+              {/* Responsive Sky View toolbar: stacked on mobile, horizontal bar on tablet & desktop */}
+              <div className="flex w-full flex-col items-center gap-2.5 md:flex-row md:flex-wrap md:items-center md:justify-between">
+                <GlassTabs
+                  key={`skymode-${theme}`}
+                  aria-label="Sky view mode"
+                  size="md"
+                  value={skyMode}
+                  onValueChange={setSkyMode}
+                  highlightClassName={tabHighlightClass}
+                  className={skyTabsClass}
+                  options={[
+                    { value: 'disk', label: t.mode_disk },
+                    { value: 'sphere', label: t.mode_sphere },
+                  ]}
+                />
 
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <GlassButtonGroup aria-label={t.facing} material="clear" size="md">
-                  {(
-                    [
-                      [0, 'N'],
-                      [90, 'E'],
-                      [180, 'S'],
-                      [270, 'W'],
-                    ] as const
-                  ).map(([deg, lbl]) => {
-                    const active = !facingState.compass && Math.round(facingState.facing) % 360 === deg
-                    return (
-                      <GlassButtonGroupItem
-                        key={deg}
-                        aria-pressed={active}
-                        onClick={() => skyRef.current?.setFacing(deg)}
-                        className={`mono min-w-10 ${active ? 'font-bold opacity-100' : 'opacity-50'}`}
-                      >
-                        {lbl}
-                      </GlassButtonGroupItem>
-                    )
-                  })}
-                  <GlassButtonGroupSeparator />
-                  <GlassButtonGroupItem
-                    aria-pressed={facingState.compass}
-                    aria-label={t.compass_btn}
-                    onClick={() => skyRef.current?.toggleCompass()}
-                    className={facingState.compass ? 'font-semibold opacity-100' : 'opacity-65'}
-                  >
-                    <Compass className="size-4" />
-                  </GlassButtonGroupItem>
+                <GlassButtonGroup
+                  key={`sky-grp-${theme}`}
+                  aria-label="Sky direction and zoom controls"
+                  className="flex-wrap justify-center gap-2.5"
+                >
+                  <GlassButtonGroup aria-label={t.facing} material="clear" size="md" className="mono-group">
+                    {(
+                      [
+                        [0, 'N'],
+                        [90, 'E'],
+                        [180, 'S'],
+                        [270, 'W'],
+                      ] as const
+                    ).map(([deg, lbl]) => {
+                      const active = !facingState.compass && Math.round(facingState.facing) % 360 === deg
+                      return (
+                        <GlassButtonGroupItem
+                          key={deg}
+                          aria-pressed={active}
+                          onClick={() => skyRef.current?.setFacing(deg)}
+                          className="mono min-w-10"
+                        >
+                          {lbl}
+                        </GlassButtonGroupItem>
+                      )
+                    })}
+                    <GlassButtonGroupSeparator />
+                    <GlassButtonGroupItem
+                      aria-pressed={facingState.compass}
+                      aria-label={t.compass_btn}
+                      onClick={() => skyRef.current?.toggleCompass()}
+                    >
+                      <Compass className="size-4" />
+                    </GlassButtonGroupItem>
+                  </GlassButtonGroup>
+
+                  <GlassButtonGroup aria-label="Chart zoom and reset" material="clear" size="md" className="mono-group">
+                    <GlassButtonGroupItem aria-label="Zoom out" onClick={() => skyRef.current?.zoomOut()}>
+                      <Minus className="size-4" />
+                    </GlassButtonGroupItem>
+                    <GlassButtonGroupItem aria-label="Zoom in" onClick={() => skyRef.current?.zoomIn()}>
+                      <Plus className="size-4" />
+                    </GlassButtonGroupItem>
+                    <GlassButtonGroupSeparator />
+                    <GlassButtonGroupItem aria-label={t.zenith_btn} onClick={() => skyRef.current?.resetView()}>
+                      <Crosshair className="size-4" />
+                    </GlassButtonGroupItem>
+                  </GlassButtonGroup>
                 </GlassButtonGroup>
               </div>
 
@@ -1672,21 +1734,6 @@ export default function App() {
                 onFacingStateChange={setFacingState}
               />
 
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <GlassButtonGroup aria-label="Chart zoom and reset" material="clear" size="md">
-                  <GlassButtonGroupItem aria-label="Zoom out" onClick={() => skyRef.current?.zoomOut()}>
-                    <Minus className="size-4" />
-                  </GlassButtonGroupItem>
-                  <GlassButtonGroupItem aria-label="Zoom in" onClick={() => skyRef.current?.zoomIn()}>
-                    <Plus className="size-4" />
-                  </GlassButtonGroupItem>
-                  <GlassButtonGroupSeparator />
-                  <GlassButtonGroupItem aria-label={t.zenith_btn} onClick={() => skyRef.current?.resetView()}>
-                    <Crosshair className="size-4" />
-                  </GlassButtonGroupItem>
-                </GlassButtonGroup>
-              </div>
-
               {skyStatus.text && (
                 <p
                   role="status"
@@ -1699,7 +1746,7 @@ export default function App() {
                 </p>
               )}
 
-              <div className="w-full max-w-[600px] space-y-2 pt-1">
+              <div className="w-full max-w-[640px] space-y-2.5 pt-1">
                 <div className="flex justify-end text-xs">
                   <span className={`mono ${skyOffsetMin ? 'font-semibold text-[var(--ink)]' : 'text-[var(--ink-muted)]'}`}>
                     {skyTimeLabel}
@@ -1719,12 +1766,13 @@ export default function App() {
                   color={controlColor}
                 />
 
-                <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                <div className="grid grid-cols-2 gap-2.5 pt-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center">
                   <GlassButton
                     size="md"
                     icon={<RotateCcw className="size-4" />}
                     iconPosition="start"
                     onClick={() => setSkyOffsetMin(0)}
+                    className="w-full sm:w-auto"
                   >
                     {t.slider_reset}
                   </GlassButton>
@@ -1732,7 +1780,7 @@ export default function App() {
                     material="tinted"
                     size="md"
                     onClick={handleApplySkyTime}
-                    className={primaryCtaClass}
+                    className={`w-full sm:w-auto ${primaryCtaClass}`}
                   >
                     {t.slider_apply}
                   </GlassButton>
@@ -1743,8 +1791,8 @@ export default function App() {
         </main>
 
         {/* FOOTER — Install Dialog + Liquid Glass surface toggle + Version */}
-        <footer className="mx-auto mt-4 flex max-w-[1100px] flex-col items-center gap-4 px-4 pb-6 text-center">
-          <div className="flex flex-wrap items-center justify-center gap-4">
+        <footer className="mx-auto mt-4 flex max-w-[1160px] flex-col items-center gap-4 px-4 pb-6 text-center">
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-5">
             <GlassDialog>
               <GlassDialogTrigger size="md" icon={<Download className="size-4" />} iconPosition="start">
                 {t.h_inst}
@@ -1775,7 +1823,7 @@ export default function App() {
             />
           </div>
 
-          <p className="text-xs tracking-wide text-[var(--ink-muted)]">© 2026 Khang Dang · v2.0.1</p>
+          <p className="text-xs tracking-wide text-[var(--ink-muted)]">© 2026 Khang Dang · v2.0.2</p>
         </footer>
 
         {/* FLOATING PWA UPDATE BAR */}
