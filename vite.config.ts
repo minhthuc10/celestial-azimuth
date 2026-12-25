@@ -46,6 +46,16 @@ function pwaOfflinePlugin(): Plugin {
         const src = path.resolve(__dirname, f)
         if (fs.existsSync(src)) fs.copyFileSync(src, path.join(distDir, f))
       }
+      // Keep manifest and icon links pointing to root files so manifest start_url & icons resolve cleanly
+      const idxPath = path.join(distDir, 'index.html')
+      if (fs.existsSync(idxPath)) {
+        const html = fs
+          .readFileSync(idxPath, 'utf8')
+          .replace(/href="\.\/assets\/manifest-[^"]+\.webmanifest"/, 'href="./manifest.webmanifest"')
+          .replace(/href="\.\/assets\/icon-[^"]+\.svg"/, 'href="./icon.svg"')
+          .replace(/href="\.\/assets\/icon-180-[^"]+\.png"/, 'href="./icon-180.png"')
+        fs.writeFileSync(idxPath, html, 'utf8')
+      }
       // Collect built assets so sw.js precaches the entire React bundle offline
       const assetsDir = path.join(distDir, 'assets')
       const extraAssets: string[] = []
