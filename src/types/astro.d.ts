@@ -19,6 +19,7 @@ export interface ComputeResult {
   ghaAries?: number
   hp?: number
   sd?: number
+  deltaT?: number
 }
 
 export interface SkyPoint {
@@ -42,12 +43,12 @@ export interface AstroApi {
   compassLimit(type: 'gyro' | 'mag', error: number, lat: number): { limit: number | null; over: boolean }
   sunRiseSet(t0: number, lat: number, lon: number): { rise: number | null; set: number | null; up?: boolean }
   skyPositions(date: Date, lat: number, lon: number): Record<string, SkyPoint>
+  deltaT(dateOrYear: Date | number): number
   CONSTELLATIONS: Constellation[]
   EXTRA: unknown[]
   lineKey(k: string | number): string
   BODIES: AstroBody[]
   STARS: unknown[]
-  DELTA_T: number
 }
 
 declare global {

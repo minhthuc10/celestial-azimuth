@@ -319,7 +319,7 @@ export default function App() {
   useEffect(() => {
     if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return
     navigator.serviceWorker.register('sw.js').catch(() => {})
-    const appVer = window.__APP_VER__ || 'azimuth-v49'
+    const appVer = window.__APP_VER__ || 'azimuth-v50'
     const checkUpdate = async () => {
       if (!navigator.onLine || document.hidden) return
       try {
@@ -513,6 +513,7 @@ export default function App() {
     if (r.sd) rows.push([t.t_sd, `${(r.sd * 60).toFixed(1)}′`])
     rows.push([t.t_pos, `${decNS(pos.lat)}  ${pos.lon >= 0 ? 'E' : 'W'} ${dm(Math.abs(pos.lon))}`])
     rows.push([t.t_utc, fmtHMS(tm.date)])
+    if (r.deltaT != null) rows.push(['ΔT (TT − UT)', `${r.deltaT.toFixed(1)} s`])
 
     const warns: { severe: boolean; text: string }[] = []
     if (timeMode === 'zt') {
@@ -1880,7 +1881,7 @@ export default function App() {
             />
           </div>
 
-          <p className="text-xs tracking-wide text-[var(--ink-muted)]">© 2026 Khang Dang · v2.0.3</p>
+          <p className="text-xs tracking-wide text-[var(--ink-muted)]">© 2026 Khang Dang · v2.0.4</p>
         </footer>
 
         {/* FLOATING PWA UPDATE BAR */}
