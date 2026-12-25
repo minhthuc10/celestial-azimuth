@@ -28,6 +28,7 @@ import {
   GlassCard,
   GlassSurfaceProvider,
   GlassTabs,
+  setGlassTempo,
   type GlassSurface,
 } from '@/components/liquid-glass'
 import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
@@ -279,26 +280,46 @@ export default function App() {
     }
   }, [skyMode])
 
-  // Track pinned floating bar visibility
+  // Use snappy 250ms Liquid Glass spring tempo across the app for responsive iOS/iPadOS touch feel
   useEffect(() => {
-    const updatePin = () => {
-      if (!headerRef.current) return
-      setPinVisible(headerRef.current.getBoundingClientRect().bottom < 0)
+    setGlassTempo('quick')
+  }, [])
+
+  // Track pinned floating bar visibility without main-thread scroll layout thrashing
+  useEffect(() => {
+    const el = headerRef.current
+    if (!el) return
+    if (typeof IntersectionObserver !== 'undefined') {
+      const io = new IntersectionObserver(
+        ([entry]) => setPinVisible(!entry.isIntersecting),
+        { threshold: 0 },
+      )
+      io.observe(el)
+      return () => io.disconnect()
     }
+    const updatePin = () => setPinVisible(el.getBoundingClientRect().bottom < 0)
     window.addEventListener('scroll', updatePin, { passive: true })
-    window.addEventListener('resize', updatePin)
     updatePin()
-    return () => {
-      window.removeEventListener('scroll', updatePin)
-      window.removeEventListener('resize', updatePin)
-    }
+    return () => window.removeEventListener('scroll', updatePin)
+  }, [])
+
+  // Only re-render App when SkyCanvas cardinal button highlight or compass toggle actually changes
+  const handleFacingStateChange = useCallback((next: { facing: number; compass: boolean }) => {
+    setFacingState((prev) => {
+      const prevCard = Math.round(prev.facing) % 360
+      const nextCard = Math.round(next.facing) % 360
+      const prevKey = !prev.compass && (prevCard === 0 || prevCard === 90 || prevCard === 180 || prevCard === 270) ? prevCard : -1
+      const nextKey = !next.compass && (nextCard === 0 || nextCard === 90 || nextCard === 180 || nextCard === 270) ? nextCard : -1
+      if (prev.compass === next.compass && prevKey === nextKey) return prev
+      return next
+    })
   }, [])
 
   // Service worker registration & update detection
   useEffect(() => {
     if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return
     navigator.serviceWorker.register('sw.js').catch(() => {})
-    const appVer = window.__APP_VER__ || 'azimuth-v48'
+    const appVer = window.__APP_VER__ || 'azimuth-v49'
     const checkUpdate = async () => {
       if (!navigator.onLine || document.hidden) return
       try {
@@ -802,6 +823,21 @@ export default function App() {
         ? 'bg-[#f5f5f7] text-[#111111] font-semibold'
         : 'bg-[#111111] text-[#ffffff] font-semibold'
 
+  // Tinted monochrome WebGL2 glass for controls over solid panels (keeps real specular/rim/spring physics without heavy per-frame drawDom snapshots on iPadOS)
+  const secondaryGlassClass =
+    theme === 'night'
+      ? 'bg-[#1b0000] text-[#ff5757]'
+      : theme === 'dark'
+        ? 'bg-[#202024] text-[#f5f5f7]'
+        : 'bg-[#ededf0] text-[#111111]'
+
+  const pinnedCardClass =
+    theme === 'night'
+      ? 'bg-[#120000]/95 text-[#ff5757]'
+      : theme === 'dark'
+        ? 'bg-[#141416]/94 text-[#f5f5f7]'
+        : 'bg-[#ffffff]/94 text-[#111111]'
+
   // High-contrast monochrome active pill for all GlassTabs (Light >18:1, Dark >17:1, Night >5.8:1)
   const tabHighlightClass =
     theme === 'night'
@@ -826,10 +862,10 @@ export default function App() {
   return (
     <GlassSurfaceProvider surface={surface}>
       <div className="min-h-dvh overflow-x-clip pb-10">
-        {/* FLOATING PINNED RESULT BAR (WebGL2 GlassCard over scrolled content, plain cells inside — no glass-on-glass) */}
+        {/* FLOATING PINNED RESULT BAR (WebGL2 tinted GlassCard — smooth 60/120fps scroll on iPadOS, plain cells inside) */}
         {pinVisible && (
           <div className="no-print fixed inset-x-0 top-0 z-30 mx-auto max-w-[1160px] px-3 pt-[calc(env(safe-area-inset-top)+8px)] sm:px-4">
-            <GlassCard surface="frosted" className="w-full rounded-[24px] p-2.5">
+            <GlassCard material="tinted" className={`w-full rounded-[24px] p-2.5 ${pinnedCardClass}`}>
               <div className="flex flex-col gap-2">
                 <button
                   type="button"
@@ -937,6 +973,7 @@ export default function App() {
             <GlassTabs
               key={`theme-${theme}`}
               aria-label={t.theme_group}
+              surface="liquid"
               size="md"
               value={theme}
               onValueChange={setTheme}
@@ -951,18 +988,19 @@ export default function App() {
 
             <GlassButton
               key={`lang-${theme}`}
+              material="tinted"
               size="md"
               aria-label="Language"
               title={t.lang_title}
               onClick={() => setLang((prev) => (prev === 'vi' ? 'en' : 'vi'))}
-              className="mono min-w-12 shrink-0 px-3.5 font-semibold"
+              className={`mono min-w-12 shrink-0 px-3.5 font-semibold ${secondaryGlassClass}`}
             >
               {t.lang_next}
             </GlassButton>
           </div>
         </header>
 
-        {/* MAIN GRID — Mobile: 1 col | Tablet (md): 2x2 inputs + full Result + full Sky | Desktop (lg): Left inputs + Sticky Right Result + full Sky */}
+        {/* MAIN GRID — Mobile: 1 col | Tablet (md): 2x2 inputs + full Result + full Sky | Desktop (lg): Left inputs + Right Result + full Sky */}
         <main className="mx-auto grid max-w-[1160px] grid-cols-1 gap-3.5 px-3 py-3 sm:px-4 md:grid-cols-2 md:gap-4 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:items-start lg:gap-5">
           {/* 1 · POSITION */}
           <section className="content-panel p-4 sm:p-5 lg:col-start-1" aria-labelledby="h-pos">
@@ -971,8 +1009,8 @@ export default function App() {
             </h2>
 
             <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto] items-end gap-2.5">
-              <div>
-                <label htmlFor="latD" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
+              <div className="min-w-0">
+                <label htmlFor="latD" className="mb-1 block truncate whitespace-nowrap text-xs font-medium text-[var(--ink-muted)]">
                   Latitude °
                 </label>
                 <input
@@ -989,8 +1027,8 @@ export default function App() {
                   }}
                 />
               </div>
-              <div>
-                <label htmlFor="latM" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
+              <div className="min-w-0">
+                <label htmlFor="latM" className="mb-1 block truncate whitespace-nowrap text-xs font-medium text-[var(--ink-muted)]">
                   {t.min}
                 </label>
                 <input
@@ -1009,11 +1047,12 @@ export default function App() {
                   }}
                 />
               </div>
-              <div>
-                <span className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">N/S</span>
+              <div className="shrink-0">
+                <span className="mb-1 block whitespace-nowrap text-xs font-medium text-[var(--ink-muted)]">N/S</span>
                 <GlassTabs
                   key={`lath-${theme}`}
                   aria-label="Latitude hemisphere"
+                  surface="liquid"
                   size="md"
                   value={latH}
                   onValueChange={(v) => {
@@ -1031,8 +1070,8 @@ export default function App() {
             </div>
 
             <div className="mt-3 grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto] items-end gap-2.5">
-              <div>
-                <label htmlFor="lonD" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
+              <div className="min-w-0">
+                <label htmlFor="lonD" className="mb-1 block truncate whitespace-nowrap text-xs font-medium text-[var(--ink-muted)]">
                   Longitude °
                 </label>
                 <input
@@ -1049,8 +1088,8 @@ export default function App() {
                   }}
                 />
               </div>
-              <div>
-                <label htmlFor="lonM" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
+              <div className="min-w-0">
+                <label htmlFor="lonM" className="mb-1 block truncate whitespace-nowrap text-xs font-medium text-[var(--ink-muted)]">
                   {t.min}
                 </label>
                 <input
@@ -1069,11 +1108,12 @@ export default function App() {
                   }}
                 />
               </div>
-              <div>
-                <span className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">E/W</span>
+              <div className="shrink-0">
+                <span className="mb-1 block whitespace-nowrap text-xs font-medium text-[var(--ink-muted)]">E/W</span>
                 <GlassTabs
                   key={`lonh-${theme}`}
                   aria-label="Longitude hemisphere"
+                  surface="liquid"
                   size="md"
                   value={lonH}
                   onValueChange={(v) => {
@@ -1103,13 +1143,14 @@ export default function App() {
               </GlassButton>
               {gpsCoarse && (
                 <GlassButton
+                  material="tinted"
                   size="md"
                   onClick={() => {
                     const c = gpsCoarse
                     stopGps()
                     applyGpsPosition(c)
                   }}
-                  className="w-full sm:w-auto"
+                  className={`w-full sm:w-auto ${secondaryGlassClass}`}
                 >
                   {t.gps_use}
                 </GlassButton>
@@ -1139,6 +1180,7 @@ export default function App() {
               <GlassTabs
                 key={`timemode-${theme}`}
                 aria-label="Time mode"
+                surface="liquid"
                 size="md"
                 value={timeMode}
                 onValueChange={handleTimeModeChange}
@@ -1152,9 +1194,9 @@ export default function App() {
             </div>
 
             {timeMode === 'utc' ? (
-              <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-end gap-2.5">
-                <div>
-                  <label htmlFor="utcDate" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
+              <div className="grid grid-cols-1 items-end gap-2.5 min-[360px]:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+                <div className="min-w-0">
+                  <label htmlFor="utcDate" className="mb-1 block truncate whitespace-nowrap text-xs font-medium text-[var(--ink-muted)]">
                     {t.utc_date}
                   </label>
                   <input
@@ -1167,8 +1209,8 @@ export default function App() {
                     onChange={(e) => setUtcDate(e.target.value)}
                   />
                 </div>
-                <div>
-                  <label htmlFor="utcTime" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
+                <div className="min-w-0">
+                  <label htmlFor="utcTime" className="mb-1 block truncate whitespace-nowrap text-xs font-medium text-[var(--ink-muted)]">
                     {t.utc_time}
                   </label>
                   <input
@@ -1190,8 +1232,8 @@ export default function App() {
             ) : (
               <>
                 <div className="grid grid-cols-2 items-end gap-2.5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_88px]">
-                  <div className="col-span-2 lg:col-span-1">
-                    <label htmlFor="ztDate" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
+                  <div className="col-span-2 min-w-0 lg:col-span-1">
+                    <label htmlFor="ztDate" className="mb-1 block truncate whitespace-nowrap text-xs font-medium text-[var(--ink-muted)]">
                       {t.zt_date}
                     </label>
                     <input
@@ -1204,8 +1246,8 @@ export default function App() {
                       onChange={(e) => setZtDate(e.target.value)}
                     />
                   </div>
-                  <div>
-                    <label htmlFor="ztTime" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
+                  <div className="min-w-0">
+                    <label htmlFor="ztTime" className="mb-1 block truncate whitespace-nowrap text-xs font-medium text-[var(--ink-muted)]">
                       Zone Time
                     </label>
                     <input
@@ -1223,8 +1265,8 @@ export default function App() {
                       }}
                     />
                   </div>
-                  <div>
-                    <label htmlFor="zd" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
+                  <div className="min-w-0">
+                    <label htmlFor="zd" className="mb-1 block truncate whitespace-nowrap text-xs font-medium text-[var(--ink-muted)]">
                       {t.zd}
                     </label>
                     <input
@@ -1250,15 +1292,16 @@ export default function App() {
 
             <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5">
               <GlassButton
+                material="tinted"
                 size="md"
                 icon={<Clock className="size-4" />}
                 iconPosition="start"
                 onClick={handleSetNow}
-                className="w-full sm:w-auto"
+                className={`w-full sm:w-auto ${secondaryGlassClass}`}
               >
                 {t.now}
               </GlassButton>
-              {tm.date && <div className="mono text-sm font-medium text-[var(--ink)]">UTC: {fmtHMS(tm.date)}</div>}
+              {tm.date && <div className="mono whitespace-nowrap text-sm font-medium text-[var(--ink)]">UTC: {fmtHMS(tm.date)}</div>}
             </div>
 
             {sunInfo && (
@@ -1305,6 +1348,7 @@ export default function App() {
                 <GlassTabs
                   key={`starsort-${theme}`}
                   aria-label="Star sort order"
+                  surface="liquid"
                   size="md"
                   value={starSort}
                   onValueChange={setStarSort}
@@ -1344,8 +1388,8 @@ export default function App() {
             </h2>
 
             <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
-              <div>
-                <label htmlFor="brg" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
+              <div className="min-w-0">
+                <label htmlFor="brg" className="mb-1 block truncate whitespace-nowrap text-xs font-medium text-[var(--ink-muted)]">
                   Gyro bearing °
                 </label>
                 <input
@@ -1364,8 +1408,8 @@ export default function App() {
             </div>
 
             <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2.5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_auto]">
-              <div className="col-span-2 lg:col-span-1">
-                <label htmlFor="mbrg" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
+              <div className="col-span-2 min-w-0 lg:col-span-1">
+                <label htmlFor="mbrg" className="mb-1 block truncate whitespace-nowrap text-xs font-medium text-[var(--ink-muted)]">
                   Magnetic bearing °
                 </label>
                 <input
@@ -1381,8 +1425,8 @@ export default function App() {
                   onChange={(e) => setMbrg(e.target.value)}
                 />
               </div>
-              <div>
-                <label htmlFor="vari" className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">
+              <div className="min-w-0">
+                <label htmlFor="vari" className="mb-1 block truncate whitespace-nowrap text-xs font-medium text-[var(--ink-muted)]">
                   Variation °
                 </label>
                 <input
@@ -1398,11 +1442,12 @@ export default function App() {
                   onChange={(e) => setVari(e.target.value)}
                 />
               </div>
-              <div>
-                <span className="mb-1 block text-xs font-medium text-[var(--ink-muted)]">E/W</span>
+              <div className="shrink-0">
+                <span className="mb-1 block whitespace-nowrap text-xs font-medium text-[var(--ink-muted)]">E/W</span>
                 <GlassTabs
                   key={`varh-${theme}`}
                   aria-label="Variation direction"
+                  surface="liquid"
                   size="md"
                   value={varH}
                   onValueChange={setVarH}
@@ -1582,7 +1627,7 @@ export default function App() {
                   </button>
 
                   {detailsOpen && (
-                    <div className="mt-2 space-y-3">
+                    <div className="mt-2 space-y-3" data-glass-skip="">
                       <div className="content-subpanel px-3.5 py-2.5">
                         <div className="mb-1.5 text-sm font-semibold">
                           {calc.body.name}{' '}
@@ -1655,6 +1700,7 @@ export default function App() {
                 <GlassTabs
                   key={`skymode-${theme}`}
                   aria-label="Sky view mode"
+                  surface="liquid"
                   size="md"
                   value={skyMode}
                   onValueChange={setSkyMode}
@@ -1671,7 +1717,12 @@ export default function App() {
                   aria-label="Sky direction and zoom controls"
                   className="flex-wrap justify-center gap-2.5"
                 >
-                  <GlassButtonGroup aria-label={t.facing} material="clear" size="md" className="mono-group">
+                  <GlassButtonGroup
+                    aria-label={t.facing}
+                    material="tinted"
+                    size="md"
+                    className={`mono-group ${secondaryGlassClass}`}
+                  >
                     {(
                       [
                         [0, 'N'],
@@ -1702,7 +1753,12 @@ export default function App() {
                     </GlassButtonGroupItem>
                   </GlassButtonGroup>
 
-                  <GlassButtonGroup aria-label="Chart zoom and reset" material="clear" size="md" className="mono-group">
+                  <GlassButtonGroup
+                    aria-label="Chart zoom and reset"
+                    material="tinted"
+                    size="md"
+                    className={`mono-group ${secondaryGlassClass}`}
+                  >
                     <GlassButtonGroupItem aria-label="Zoom out" onClick={() => skyRef.current?.zoomOut()}>
                       <Minus className="size-4" />
                     </GlassButtonGroupItem>
@@ -1731,7 +1787,7 @@ export default function App() {
                 t={t}
                 onSelectBody={(id) => selectBody(id, true)}
                 onStatusChange={setSkyStatus}
-                onFacingStateChange={setFacingState}
+                onFacingStateChange={handleFacingStateChange}
               />
 
               {skyStatus.text && (
@@ -1768,11 +1824,12 @@ export default function App() {
 
                 <div className="grid grid-cols-2 gap-2.5 pt-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center">
                   <GlassButton
+                    material="tinted"
                     size="md"
                     icon={<RotateCcw className="size-4" />}
                     iconPosition="start"
                     onClick={() => setSkyOffsetMin(0)}
-                    className="w-full sm:w-auto"
+                    className={`w-full sm:w-auto ${secondaryGlassClass}`}
                   >
                     {t.slider_reset}
                   </GlassButton>
@@ -1823,7 +1880,7 @@ export default function App() {
             />
           </div>
 
-          <p className="text-xs tracking-wide text-[var(--ink-muted)]">© 2026 Khang Dang · v2.0.2</p>
+          <p className="text-xs tracking-wide text-[var(--ink-muted)]">© 2026 Khang Dang · v2.0.3</p>
         </footer>
 
         {/* FLOATING PWA UPDATE BAR */}
