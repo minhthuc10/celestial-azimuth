@@ -1,6 +1,6 @@
 // Service worker: có mạng thì lấy bản mới (network-first), mất mạng hoặc máy chủ lỗi thì dùng bản đã lưu.
 // Khi sửa bất kỳ file nào: tăng VERSION ở đây, APP_VER và astro.js?v= trong index.html cho cùng một số (test.js kiểm tra giúp).
-const VERSION = 'azimuth-v47';
+const VERSION = 'azimuth-v48';
 const FILES = ['./', './index.html', './astro.js?v=' + VERSION.split('-v')[1], './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'/*__BUILD_ASSETS__*/];
 
 self.addEventListener('install', e => {

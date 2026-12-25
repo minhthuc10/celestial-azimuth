@@ -9,9 +9,10 @@
     --bg: #f5f5f7;
     --surface: #ffffff;
     --surface-sub: #f5f5f7;
-    --line: rgba(17, 17, 17, 0.1);
+    --line: rgba(17, 17, 17, 0.14);
+    --input-border: rgba(17, 17, 17, 0.24);
     --ink: #111111;
-    --ink-muted: #52525b;
+    --ink-muted: #4b4b52;
     --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Consolas", "Roboto Mono", monospace;
     --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
   }
@@ -21,19 +22,21 @@
     --bg: #000000;
     --surface: #0d0d0d;
     --surface-sub: #161618;
-    --line: rgba(255, 255, 255, 0.12);
+    --line: rgba(255, 255, 255, 0.15);
+    --input-border: rgba(255, 255, 255, 0.24);
     --ink: #f5f5f7;
-    --ink-muted: #a1a1aa;
+    --ink-muted: #b4b4bc;
   }
 
   html.night {
     color-scheme: dark;
     --bg: #000000;
     --surface: #0a0000;
-    --surface-sub: #140000;
-    --line: rgba(255, 60, 60, 0.28);
-    --ink: #ff4d4d;
-    --ink-muted: #d24848;
+    --surface-sub: #150000;
+    --line: rgba(255, 77, 77, 0.32);
+    --input-border: rgba(255, 87, 87, 0.44);
+    --ink: #ff5757;
+    --ink-muted: #e35d5d;
     --glass-tint: #1c0000;
   }
 
@@ -69,7 +72,7 @@
   width: 100%;
   min-height: 44px;
   border-radius: 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--input-border);
   background-color: var(--surface-sub);
   color: var(--ink);
   padding: 0 12px;
@@ -86,7 +89,7 @@
 
 .field-input::placeholder {
   color: var(--ink-muted);
-  opacity: 0.7;
+  opacity: 0.88;
 }
 
 /* Monochrome content panel: solid white/black underneath floating Liquid Glass controls */
@@ -104,12 +107,106 @@
   color: var(--ink);
 }
 
-/* Night mode red tint override for liquid glass controls (preserves black text on solid red CTAs) */
+/* High-contrast Apple Monochrome GlassTabs styling (applied via className without modifying library files) */
+.mono-tabs {
+  background-color: rgba(17, 17, 17, 0.065);
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.11);
+}
+
+html.dark .mono-tabs {
+  background-color: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+html.night .mono-tabs {
+  background-color: #160000;
+  box-shadow: inset 0 0 0 1px rgba(255, 87, 87, 0.36);
+}
+
+.mono-tabs [role="radio"] {
+  color: #3f3f46;
+}
+
+.mono-tabs [role="radio"]:hover {
+  color: #111111;
+}
+
+.mono-tabs [role="radio"][aria-checked="true"] {
+  color: #ffffff;
+}
+
+.mono-tabs[data-glass-traveling] [role="radio"][aria-checked="true"] {
+  color: #111111;
+}
+
+html.dark .mono-tabs [role="radio"] {
+  color: #d4d4d8;
+}
+
+html.dark .mono-tabs [role="radio"]:hover {
+  color: #ffffff;
+}
+
+html.dark .mono-tabs [role="radio"][aria-checked="true"] {
+  color: #111111;
+}
+
+html.dark .mono-tabs[data-glass-traveling] [role="radio"][aria-checked="true"] {
+  color: #f5f5f7;
+}
+
+/* High-contrast monochrome GlassButtonGroup active/inactive items */
+.mono-group button {
+  color: #3f3f46;
+}
+
+.mono-group button:hover {
+  color: #111111;
+}
+
+.mono-group button[aria-pressed="true"] {
+  background-color: #111111;
+  color: #ffffff;
+  border-radius: 9999px;
+  font-weight: 700;
+}
+
+html.dark .mono-group button {
+  color: #d4d4d8;
+}
+
+html.dark .mono-group button:hover {
+  color: #ffffff;
+}
+
+html.dark .mono-group button[aria-pressed="true"] {
+  background-color: #f5f5f7;
+  color: #111111;
+}
+
+/* Night mode red tint override for liquid glass controls (preserves black text on solid red CTAs & active pills) */
 html.night [data-glass-tone],
 html.night [role="tab"],
 html.night [role="radio"],
 html.night [role="option"] {
   color: var(--ink) !important;
+}
+
+html.night .mono-tabs [role="radio"][aria-checked="true"] {
+  color: #000000 !important;
+}
+
+html.night .mono-tabs[data-glass-traveling] [role="radio"][aria-checked="true"] {
+  color: #ff5757 !important;
+}
+
+html.night .mono-group button {
+  color: #ff5757 !important;
+}
+
+html.night .mono-group button[aria-pressed="true"] {
+  background-color: #ff3030 !important;
+  color: #000000 !important;
 }
 
 html.night .night-cta,
