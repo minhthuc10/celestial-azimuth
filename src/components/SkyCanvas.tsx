@@ -87,7 +87,7 @@ export const SkyCanvas = forwardRef<SkyCanvasHandle, SkyCanvasProps>(function Sk
     const { date: baseDate, lat: curLat, lon: curLon, bodyId: selId, offsetMin: offMin, mode: curMode, theme: curTheme, lang: curLang, t: tr } = propsRef.current
     const s = skyRef.current
     const size = cv.clientWidth || 320
-    const dpr = window.devicePixelRatio || 1
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
     if (cv.width !== Math.round(size * dpr)) {
       cv.width = Math.round(size * dpr)
       cv.height = Math.round(size * dpr)
@@ -753,6 +753,7 @@ export const SkyCanvas = forwardRef<SkyCanvasHandle, SkyCanvasProps>(function Sk
   return (
     <canvas
       ref={canvasRef}
+      data-glass-skip=""
       role="img"
       aria-label="Sky chart"
       className={`w-full max-w-[600px] aspect-square cursor-grab select-none border border-black/10 dark:border-white/15 night:border-red-950 ${
